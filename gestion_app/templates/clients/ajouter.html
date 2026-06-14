@@ -1,0 +1,115 @@
+{% extends "base/layout.html" %}
+
+{% block title %}Nouveau Client{% endblock %}
+{% block page_title %}Nouveau Client{% endblock %}
+{% block breadcrumb %}Accueil › <a href="{% url 'clients:liste' %}">Clients</a> › Ajouter{% endblock %}
+
+{% block content %}
+
+<div style="max-width: 660px;">
+
+  <div class="page-header">
+    <div class="page-header-left">
+      <h2>Ajouter un client</h2>
+      <p>Remplissez les informations pour créer un nouveau profil client.</p>
+    </div>
+    <a href="{% url 'clients:liste' %}" class="btn btn-outline btn-sm">
+      <i class="bi bi-arrow-left"></i> Retour
+    </a>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <h3><i class="bi bi-person-plus-fill"></i>Informations du client</h3>
+    </div>
+    <div class="card-body">
+
+      <form method="POST" action="{% url 'clients:ajouter' %}">
+        {% csrf_token %}
+
+        <div class="form-grid">
+          <div class="form-group">
+            <label class="form-label" for="prenom">
+              Prénom <span class="required">*</span>
+            </label>
+            <input type="text"
+                   id="prenom"
+                   name="prenom"
+                   class="form-control"
+                   placeholder="Marie"
+                   value="{{ form_data.prenom|default:'' }}"
+                   maxlength="100"
+                   required
+                   autofocus>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="nom">
+              Nom <span class="required">*</span>
+            </label>
+            <input type="text"
+                   id="nom"
+                   name="nom"
+                   class="form-control"
+                   placeholder="Dupont"
+                   value="{{ form_data.nom|default:'' }}"
+                   maxlength="100"
+                   required>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="email">
+            Adresse email <span class="required">*</span>
+          </label>
+          <div class="input-group">
+            <i class="bi bi-envelope input-icon"></i>
+            <input type="email"
+                   id="email"
+                   name="email"
+                   class="form-control"
+                   placeholder="marie.dupont@exemple.fr"
+                   value="{{ form_data.email|default:'' }}"
+                   required>
+          </div>
+          <div class="form-hint">L'adresse email doit être unique — elle identifie le client.</div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="telephone">
+            Téléphone <span class="optional">(optionnel)</span>
+          </label>
+          <div class="input-group">
+            <i class="bi bi-telephone input-icon"></i>
+            <input type="tel"
+                   id="telephone"
+                   name="telephone"
+                   class="form-control"
+                   placeholder="06 12 34 56 78"
+                   value="{{ form_data.telephone|default:'' }}"
+                   maxlength="20">
+          </div>
+          <div class="form-hint">Format libre : +33, 06..., 0033... acceptés.</div>
+        </div>
+
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary">
+            <i class="bi bi-person-check-fill"></i> Créer le client
+          </button>
+          <a href="{% url 'clients:liste' %}" class="btn btn-ghost">
+            Annuler
+          </a>
+        </div>
+
+      </form>
+    </div>
+  </div>
+
+  <div class="security-note">
+    <i class="bi bi-shield-check-fill"></i>
+    <span><strong>Protection CSRF active</strong> — Chaque soumission est sécurisée par un token Django.</span>
+  </div>
+
+</div>
+
+{% endblock %}

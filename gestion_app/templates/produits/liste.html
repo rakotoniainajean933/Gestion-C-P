@@ -1,0 +1,124 @@
+{% extends "base/layout.html" %}
+
+{% block title %}Produits{% endblock %}
+{% block page_title %}Produits{% endblock %}
+{% block breadcrumb %}Accueil › Produits{% endblock %}
+
+{% block content %}
+
+<div class="page-header">
+  <div class="page-header-left">
+    <h2>Catalogue produits</h2>
+    <p>
+      <span class="badge badge-navy">{{ stats.total }} produit{% if stats.total != 1 %}s{% endif %}</span>
+      &nbsp;
+      <span class="badge badge-green"><i class="bi bi-check-lg"></i> {{ stats.en_stock }} en stock</span>
+      &nbsp;
+      <span class="badge badge-amber">{{ stats.valeur_stock|floatformat:2 }} Ar</span>
+    </p>
+  </div>
+  <div>
+    <a href="{% url 'produits:ajouter' %}" class="btn btn-gold">
+      <i class="bi bi-plus-square-fill"></i> Nouveau produit
+    </a>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-header">
+    <h3><i class="bi bi-box-seam-fill"></i>Tous les produits</h3>
+    <span class="text-muted text-sm">Triés du plus récent au plus ancien</span>
+  </div>
+
+  <div class="table-wrapper">
+    {% if produits %}
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th style="width:48px;">#</th>
+            <th>Produit</th>
+            <th>Description</th>
+            <th>Prix</th>
+            <th>Stock</th>
+            <th>Valeur</th>
+            <th>Créé le</th>
+            <th style="width:110px; text-align:center;">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for produit in produits %}
+          <tr>
+            <td><span class="text-xs text-muted fw-600">{{ produit.id }}</span></td>
+
+            <td>
+              <div class="client-cell">
+                <div class="product-icon"><i class="bi bi-box-seam"></i></div>
+                <div>
+                  <div class="client-name">{{ produit.nom }}</div>
+                </div>
+              </div>
+            </td>
+
+            <td class="text-sm text-muted" style="max-width:180px;">
+              {% if produit.description %}
+                {{ produit.description|truncatechars:55 }}
+              {% else %}
+                <span style="color:var(--slate-300);">—</span>
+              {% endif %}
+            </td>
+
+            <td>
+              <span class="fw-700" style="color:var(--slate-900);">{{ produit.prix }} Ar</span>
+            </td>
+
+            <td>
+              {% if produit.en_stock %}
+                <span class="badge badge-green"><i class="bi bi-check-lg"></i> {{ produit.quantite }}</span>
+              {% else %}
+                <span class="badge badge-red"><i class="bi bi-x-lg"></i> Épuisé</span>
+              {% endif %}
+            </td>
+
+            <td class="text-sm">
+              <span class="fw-600" style="color:var(--slate-600);">{{ produit.valeur_stock|floatformat:2 }} Ar</span>
+            </td>
+
+            <td class="text-sm text-muted">{{ produit.date_creation|date:"d/m/Y" }}</td>
+
+            <td style="text-align:center;">
+              <div style="display:flex; gap:6px; justify-content:center;">
+                <a href="{% url 'produits:modifier' produit.id %}"
+                   class="btn btn-outline btn-xs"
+                   title="Modifier">
+                  <i class="bi bi-pencil-fill"></i>
+                </a>
+                <form method="POST"
+                      action="{% url 'produits:supprimer' produit.id %}"
+                      class="form-delete"
+                      data-nom="{{ produit.nom }}">
+                  {% csrf_token %}
+                  <button type="submit" class="btn btn-danger btn-xs" title="Supprimer">
+                    <i class="bi bi-trash3-fill"></i>
+                  </button>
+                </form>
+              </div>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+
+    {% else %}
+      <div class="empty-state">
+        <div class="empty-icon">📦</div>
+        <h4>Catalogue vide</h4>
+        <p>Ajoutez votre premier produit pour commencer à gérer votre inventaire.</p>
+        <a href="{% url 'produits:ajouter' %}" class="btn btn-gold">
+          <i class="bi bi-plus-square-fill"></i> Ajouter le premier produit
+        </a>
+      </div>
+    {% endif %}
+  </div>
+</div>
+
+{% endblock %}

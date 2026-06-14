@@ -1,0 +1,10 @@
+# Environnements virtuels
+venv/
+env/
+__pycache__/
+
+# Base de données SQLite
+db.sqlite3
+
+# Fichiers de configuration locaux ou secrets
+.env

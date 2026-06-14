@@ -1,0 +1,134 @@
+{% extends "base/layout.html" %}
+
+{% block title %}Modifier : {{ produit.nom }}{% endblock %}
+{% block page_title %}Modifier un Produit{% endblock %}
+{% block breadcrumb %}Accueil › <a href="{% url 'produits:liste' %}">Produits</a> › Modifier #{{ produit.id }}{% endblock %}
+
+{% block content %}
+
+<div style="max-width: 660px;">
+
+  <div class="page-header">
+    <div class="page-header-left">
+      <h2>Modifier un produit</h2>
+      <p>Mise à jour de <strong>{{ produit.nom }}</strong> <span class="badge badge-slate">#{{ produit.id }}</span></p>
+    </div>
+    <a href="{% url 'produits:liste' %}" class="btn btn-outline btn-sm">
+      <i class="bi bi-arrow-left"></i> Retour
+    </a>
+  </div>
+
+  <div class="meta-strip">
+    <div class="meta-item">
+      <i class="bi bi-calendar-plus"></i>
+      Créé le <strong>{{ produit.date_creation|date:"d/m/Y à H:i" }}</strong>
+    </div>
+    <div class="meta-item">
+      <i class="bi bi-pencil-square"></i>
+      Modifié le <strong>{{ produit.date_modification|date:"d/m/Y à H:i" }}</strong>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <h3><i class="bi bi-pencil-fill"></i>Modifier les informations</h3>
+    </div>
+    <div class="card-body">
+
+      <form method="POST" action="{% url 'produits:modifier' produit.id %}">
+        {% csrf_token %}
+
+        <div class="form-group">
+          <label class="form-label" for="nom">
+            Nom du produit <span class="required">*</span>
+          </label>
+          <input type="text"
+                 id="nom"
+                 name="nom"
+                 class="form-control"
+                 value="{{ form_data.nom|default:produit.nom }}"
+                 maxlength="200"
+                 required
+                 autofocus>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="description">Description</label>
+          <textarea id="description"
+                    name="description"
+                    class="form-control"
+                    rows="3">{{ form_data.description|default:produit.description }}</textarea>
+        </div>
+
+        <div class="form-grid">
+          <div class="form-group">
+            <label class="form-label" for="prix">
+              Prix (Ar) <span class="required">*</span>
+            </label>
+            <div class="input-group">
+              <i class="bi bi-coin input-icon"></i>
+              <input type="number"
+                     id="prix"
+                     name="prix"
+                     class="form-control"
+                     value="{{ form_data.prix|default:produit.prix }}"
+                     min="0"
+                     step="0.01"
+                     required>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="quantite">
+              Quantité <span class="required">*</span>
+            </label>
+            <div class="input-group">
+              <i class="bi bi-stack input-icon"></i>
+              <input type="number"
+                     id="quantite"
+                     name="quantite"
+                     class="form-control"
+                     value="{{ form_data.quantite|default:produit.quantite }}"
+                     min="0"
+                     required>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary">
+            <i class="bi bi-check-circle-fill"></i> Enregistrer
+          </button>
+          <a href="{% url 'produits:liste' %}" class="btn btn-ghost">
+            Annuler
+          </a>
+        </div>
+
+      </form>
+    </div>
+  </div>
+
+  {# Danger zone #}
+  <div class="card danger-zone mt-4">
+    <div class="card-header">
+      <h3><i class="bi bi-exclamation-triangle-fill"></i>Zone de danger</h3>
+    </div>
+    <div class="card-body">
+      <p class="text-sm text-muted" style="margin-bottom:14px;">
+        La suppression est définitive et ne peut pas être annulée.
+      </p>
+      <form method="POST"
+            action="{% url 'produits:supprimer' produit.id %}"
+            class="form-delete"
+            data-nom="{{ produit.nom }}">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-danger btn-sm">
+          <i class="bi bi-trash3-fill"></i> Supprimer ce produit
+        </button>
+      </form>
+    </div>
+  </div>
+
+</div>
+
+{% endblock %}

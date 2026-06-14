@@ -1,0 +1,105 @@
+{% extends "base/layout.html" %}
+
+{% block title %}Clients{% endblock %}
+{% block page_title %}Clients{% endblock %}
+{% block breadcrumb %}Accueil › Clients{% endblock %}
+
+{% block content %}
+
+<div class="page-header">
+  <div class="page-header-left">
+    <h2>Gestion des clients</h2>
+    <p>
+      <span class="badge badge-navy">{{ nb_clients }} client{% if nb_clients != 1 %}s{% endif %}</span>
+      enregistré{% if nb_clients != 1 %}s{% endif %} dans le système
+    </p>
+  </div>
+  <div>
+    <a href="{% url 'clients:ajouter' %}" class="btn btn-primary">
+      <i class="bi bi-person-plus-fill"></i> Nouveau client
+    </a>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-header">
+    <h3><i class="bi bi-people-fill"></i>Tous les clients</h3>
+    <span class="text-muted text-sm">Triés du plus récent au plus ancien</span>
+  </div>
+
+  <div class="table-wrapper">
+    {% if clients %}
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th style="width:48px;">#</th>
+            <th>Client</th>
+            <th>Email</th>
+            <th>Téléphone</th>
+            <th>Inscrit le</th>
+            <th style="width:80px; text-align:center;">Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for client in clients %}
+          <tr>
+            <td><span class="text-xs text-muted fw-600">{{ client.id }}</span></td>
+
+            <td>
+              <div class="client-cell">
+                <div class="avatar">{{ client.prenom|first|upper }}{{ client.nom|first|upper }}</div>
+                <div>
+                  <div class="client-name">{{ client.nom_complet }}</div>
+                </div>
+              </div>
+            </td>
+
+            <td>
+              <a href="mailto:{{ client.email }}" class="text-sm" style="color:var(--brand);">
+                {{ client.email }}
+              </a>
+            </td>
+
+            <td class="text-sm text-muted">
+              {% if client.telephone %}
+                <i class="bi bi-telephone-fill me-1" style="color:var(--accent); font-size:12px;"></i>{{ client.telephone }}
+              {% else %}
+                <span style="color:var(--slate-300);">—</span>
+              {% endif %}
+            </td>
+
+            <td class="text-sm text-muted">
+              <i class="bi bi-calendar3 me-1" style="font-size:11px;"></i>
+              {{ client.date_creation|date:"d/m/Y" }}
+            </td>
+
+            <td style="text-align:center;">
+              <form method="POST"
+                    action="{% url 'clients:supprimer' client.id %}"
+                    class="form-delete"
+                    data-nom="{{ client.nom_complet }}">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-danger btn-xs" title="Supprimer">
+                  <i class="bi bi-trash3-fill"></i>
+                </button>
+              </form>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+
+    {% else %}
+      <div class="empty-state">
+        <div class="empty-icon">👥</div>
+        <h4>Aucun client enregistré</h4>
+        <p>Commencez par ajouter votre premier client dans le système.</p>
+        <a href="{% url 'clients:ajouter' %}" class="btn btn-primary">
+          <i class="bi bi-person-plus-fill"></i> Ajouter le premier client
+        </a>
+      </div>
+    {% endif %}
+  </div>
+</div>
+
+{% endblock %}
